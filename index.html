@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reseñas</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#0f0f0f;
+  color:white;
+  text-align:center;
+}
+
+.container{
+  width:80%;
+  margin:auto;
+}
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border-radius:10px;
+  border:none;
+}
+
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#ff0055;
+  color:white;
+  cursor:pointer;
+}
+
+.review{
+  background:#1a1a1a;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+  text-align:left;
+}
+
+.stars{
+  color:gold;
+  font-size:20px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>⭐ Deja tu reseña</h2>
+
+  <input type="text" id="name" placeholder="Tu nombre">
+
+  <div id="starContainer" class="stars">
+    ★ ★ ★ ★ ★
+  </div>
+
+  <textarea id="comment" placeholder="Escribe tu reseña..."></textarea>
+
+  <button onclick="addReview()">Publicar</button>
+
+  <h3>📝 Reseñas</h3>
+  <div id="reviews"></div>
+</div>
+
+<script>
+let rating = 0;
+
+const stars = document.getElementById("starContainer").children;
+
+for(let i=0; i<stars.length; i++){
+  stars[i].onclick = () => {
+    rating = i + 1;
+    updateStars();
+  }
+}
+
+function updateStars(){
+  for(let i=0; i<stars.length; i++){
+    stars[i].style.color = i < rating ? "gold" : "gray";
+  }
+}
+
+function addReview(){
+  let name = document.getElementById("name").value;
+  let comment = document.getElementById("comment").value;
+
+  if(!name || !comment || rating === 0){
+    alert("Completa todos los campos");
+    return;
+  }
+
+  let review = { name, comment, rating };
+
+  let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+  reviews.push(review);
+  localStorage.setItem("reviews", JSON.stringify(reviews));
+
+  displayReviews();
+}
+
+function displayReviews(){
+  let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+  let container = document.getElementById("reviews");
+  container.innerHTML = "";
+
+  reviews.forEach(r => {
+    let div = document.createElement("div");
+    div.className = "review";
+
+    let stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+
+    div.innerHTML = `
+      <b>${r.name}</b><br>
+      ${stars}<br>
+      ${r.comment}
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+displayReviews();
+</script>
+
+</body>
+</html>
